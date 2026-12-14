@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: '版本号，如 v1.7.1'
+        description: '版本号，如 v1.7.2'
         required: true
-        default: 'v1.7.1'
+        default: 'v1.7.2'
 
 permissions:
   contents: write
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      VERSION: ${{ github.event.inputs.version || 'v1.7.1' }}
+      VERSION: ${{ github.event.inputs.version || 'v1.7.2' }}
     steps:
       - name: 下载构建产物
         run: |
@@ -31,9 +31,9 @@ jobs:
           dl() { curl -fL --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 300 -o "$2" "$1"; }
           for i in 1 2 3; do
             echo "--- 第 $i 次尝试 ---"
-            if dl "https://aka.doubaocdn.com/s/BOXqnYshyx" exe.bin \
-               && dl "https://aka.doubaocdn.com/s/aoQJMK1yah" notes.md \
-               && dl "https://aka.doubaocdn.com/s/pbqoFfnoAE" source.zip; then
+            if dl "https://aka.doubaocdn.com/s/dYV9JSWNY9" exe.bin \
+               && dl "https://aka.doubaocdn.com/s/JMRLkGxCrU" notes.md \
+               && dl "https://aka.doubaocdn.com/s/VIVG5MT221" source.zip; then
               break
             fi
             sleep 5
