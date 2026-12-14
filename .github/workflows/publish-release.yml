@@ -1,0 +1,68 @@
+name: publish-release
+
+# 由 OnlyIT 控制台维护脚本写入：把构建好的 exe 发成 GitHub Release，
+# 客户端点「升级」时从 releases/latest 取 browser_download_url 下载。
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-release.yml'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '版本号，如 v1.6.5'
+        required: true
+        default: 'v1.6.5'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 下载构建产物
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --retry-delay 2 -o "OnlyIT控制台.exe" "https://aka.doubaocdn.com/s/y84vCxJa7x"
+          curl -fL --retry 3 --retry-delay 2 -o "使用说明.md" "https://aka.doubaocdn.com/s/UIRO4bWhVh"
+          curl -fL --retry 3 --retry-delay 2 -o "源码.zip" "https://aka.doubaocdn.com/s/XAHpVQwgq7"
+          ls -l
+          sha256sum *
+
+      - name: 校验 exe 大小
+        run: |
+          set -euo pipefail
+          SIZE=$(stat -c%s "OnlyIT控制台.exe")
+          echo "exe size = $SIZE"
+          if [ "$SIZE" -lt 6000000 ]; then echo "exe 太小，中止"; exit 1; fi
+
+      - name: 发布 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.version || 'v1.6.5' }}
+          name: OnlyIT 控制台 ${{ github.event.inputs.version || 'v1.6.5' }}
+          body: |
+            ## OnlyIT 控制台 v1.6.5
+
+            单文件 Windows exe，直连 HRM Access / SQL Server。
+
+            ### 本版改了什么
+            - 修：部门登记表「岗位」列显示成日期（20180116 这类）。改为精确取 `dept_post`，并排除 `post_date` / `post_degree` 等干扰列。
+            - 岗位显示中文名：按岗位字典表 `emp_post`（post_id → post_name）翻译，制造部直接显示「制造经理 / 员工 / 临时工」。
+            - 沿用 1.6.4：内置发布仓库免配置升级、加班单前端分页（每页 100 行）、查询示例改用 `name as emp_name`。
+
+            ### 实测
+            2026-11 全月加班单 3153 条 / 749760 分钟 / 59 部门；emp 828 表、81 列；制造部 119 人岗位正确带出。
+
+            ### 下载哪个
+            只用 `OnlyIT控制台.exe`。双击即用，首次启动在 exe 同目录生成 `config.json`。
+          files: |
+            OnlyIT控制台.exe
+            使用说明.md
+            源码.zip
+          draft: false
+          prerelease: false
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
