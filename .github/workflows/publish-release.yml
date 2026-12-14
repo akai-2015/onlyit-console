@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: '版本号，如 v1.7.0'
+        description: '版本号，如 v1.7.1'
         required: true
-        default: 'v1.7.0'
+        default: 'v1.7.1'
 
 permissions:
   contents: write
@@ -22,14 +22,14 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      VERSION: ${{ github.event.inputs.version || 'v1.7.0' }}
+      VERSION: ${{ github.event.inputs.version || 'v1.7.1' }}
     steps:
       - name: 下载构建产物
         run: |
           set -euo pipefail
-          curl -fL --retry 3 --retry-delay 2 -o exe.bin "https://aka.doubaocdn.com/s/r6sU9y3WoY"
-          curl -fL --retry 3 --retry-delay 2 -o notes.md "https://aka.doubaocdn.com/s/YgxZKUABoh"
-          curl -fL --retry 3 --retry-delay 2 -o source.zip "https://aka.doubaocdn.com/s/UKVnM35pFZ"
+          curl -fL --retry 3 --retry-delay 2 -o exe.bin "https://aka.doubaocdn.com/s/BOXqnYshyx"
+          curl -fL --retry 3 --retry-delay 2 -o notes.md "https://aka.doubaocdn.com/s/aoQJMK1yah"
+          curl -fL --retry 3 --retry-delay 2 -o source.zip "https://aka.doubaocdn.com/s/pbqoFfnoAE"
           ls -l
           file exe.bin || true
           SIZE=$(stat -c%s exe.bin)
