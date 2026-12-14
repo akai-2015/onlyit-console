@@ -1,3 +1,4 @@
+
 name: publish-release
 
 # 由 OnlyIT 控制台维护脚本写入：把构建好的 exe 发成 GitHub Release，
@@ -31,9 +32,9 @@ jobs:
           dl() { curl -fL --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 300 -o "$2" "$1"; }
           for i in 1 2 3; do
             echo "--- 第 $i 次尝试 ---"
-            if dl "https://aka.doubaocdn.com/s/9576eIypiW" exe.bin \
+            if dl "https://aka.doubaocdn.com/s/BID2XY7AuI" exe.bin \
                && dl "https://aka.doubaocdn.com/s/UPfJwG6OSj" notes.md \
-               && dl "https://aka.doubaocdn.com/s/yLeNHmDU87" source.zip; then
+               && dl "https://aka.doubaocdn.com/s/AXPboRVfk3" source.zip; then
               break
             fi
             sleep 5
