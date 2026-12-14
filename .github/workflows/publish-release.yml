@@ -2,6 +2,7 @@ name: publish-release
 
 # 由 OnlyIT 控制台维护脚本写入：把构建好的 exe 发成 GitHub Release，
 # 客户端点「升级」时从 releases/latest 取 browser_download_url 下载。
+# 重试：v1.7.1 首次运行失败，给 curl 加了长超时和全错误重试。
 on:
   push:
     branches: [main]
@@ -27,15 +28,21 @@ jobs:
       - name: 下载构建产物
         run: |
           set -euo pipefail
-          curl -fL --retry 3 --retry-delay 2 -o exe.bin "https://aka.doubaocdn.com/s/BOXqnYshyx"
-          curl -fL --retry 3 --retry-delay 2 -o notes.md "https://aka.doubaocdn.com/s/aoQJMK1yah"
-          curl -fL --retry 3 --retry-delay 2 -o source.zip "https://aka.doubaocdn.com/s/pbqoFfnoAE"
+          dl() { curl -fL --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 300 -o "$2" "$1"; }
+          for i in 1 2 3; do
+            echo "--- 第 $i 次尝试 ---"
+            if dl "https://aka.doubaocdn.com/s/BOXqnYshyx" exe.bin \
+               && dl "https://aka.doubaocdn.com/s/aoQJMK1yah" notes.md \
+               && dl "https://aka.doubaocdn.com/s/pbqoFfnoAE" source.zip; then
+              break
+            fi
+            sleep 5
+          done
           ls -l
           file exe.bin || true
           SIZE=$(stat -c%s exe.bin)
           echo "exe size = $SIZE"
           if [ "$SIZE" -lt 6000000 ]; then echo "::error::exe 大小异常，中止"; exit 1; fi
-          # 二进制必须真的是 PE 头，防 CDN 返回错误页
           if [ "$(head -c2 exe.bin | od -An -tx1 | tr -d ' \n')" != "4d5a" ]; then echo "::error::不是 PE 文件"; exit 1; fi
 
       - name: 重建 Release（先删同名旧版）
